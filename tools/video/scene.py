@@ -29,7 +29,7 @@ EDGE = 0.07  # part of a mask that shines while it appears
 APART = 0.0003  # metres between a glass and its mask
 PAUSED = 4
 ICE, GOLD = (0.45, 0.78, 1.0), (1.0, 0.62, 0.2)
-KING_IN_VIEW = 0.6  # radians from which the head of the altar no longer hides Konahrik
+KING_IN_VIEW = 1.3  # radians: the head of the altar, nearly open, no longer hides Konahrik
 
 
 def adder(mat):

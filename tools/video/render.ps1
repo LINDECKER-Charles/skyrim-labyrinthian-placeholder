@@ -3,8 +3,8 @@
     Computes the film of the mod, then assembles it in work\video\.
 .DESCRIPTION
     A stopped run goes on where it was: start it again. It leaves the machine to the game, and never adds a third Blender.
-    Before the first picture it checks the whole film, and stops there if something is wrong. A check that passed is not
-    done again until the film, the room or the scripts change.
+    Before the first picture it checks the whole film, and stops there if something is wrong. A resumed run does
+    not check again until the film, the room or the scripts change.
 .EXAMPLE
     tools\video\render.ps1            # film.mp4
 .EXAMPLE
@@ -93,7 +93,7 @@ function Invoke-Blender([string]$Title, [string[]]$More) {
 function Test-Scene {
     $code = Invoke-Blender 'Contrôle des plans, sans calcul' @('--check')
     if ($code) { throw "Le contrôle des plans a trouvé un défaut (code $code) : aucune image n'est calculée." }
-    Set-Content $stamp (Get-Stamp) -Encoding ascii
+    if (-not $Check) { Set-Content $stamp (Get-Stamp) -Encoding ascii }  # the run that makes the film does its own check
 }
 
 # Returns once every picture is there. Three failures in a row without a new picture: it gives up.
