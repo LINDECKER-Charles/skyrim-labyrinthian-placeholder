@@ -279,7 +279,7 @@ def main():
     titled(frame("cover"), full, 0.98, 372, ["See what is missing. Know where to look.", "No SKSE needed, light plugin"], sigil=170).save(args.out, "nexus-cover")
     # Nexus writes the name of the mod over the lower left of its header.
     header = Picture(frame("wide"), (1300, 372))
-    header.shade([(0, 150), (0.4, 0), (1, 0)], horizontal=True)
+    header.shade([(0, 220), (0.26, 190), (0.46, 0), (1, 0)], horizontal=True)
     header.save(args.out, "nexus-header")
     titled(frame("wide"), (1280, 400), 0.66, 98, ["See what is missing. Know where to look."]).save(args.out, "banner")
     Picture(frame("missing"), full).caption("Nothing on the altar yet", "Eight glass masks wait on their busts").save(args.out, "altar-missing")
