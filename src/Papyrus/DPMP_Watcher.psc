@@ -8,5 +8,5 @@ Event OnCellAttach()
 EndEvent
 
 Event OnCellDetach()
-	Sanctuary.TakeHintsBack()
+	Sanctuary.Leave()
 EndEvent
