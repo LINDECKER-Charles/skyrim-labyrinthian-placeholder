@@ -40,7 +40,7 @@ Les noms sont ceux de la version anglaise du jeu.
 
 | Buste | Ce que dit l'indice |
 |---|---|
-| Volsung, Vokun, Otar, Krosis | Le lieu, la ville la plus proche sur la carte, et où repose le prêtre |
+| Volsung, Vokun, Otar, Krosis | Le lieu, sa direction depuis une ville, et où repose le prêtre |
 | Rahgot, Hevnoraak | La même chose, avec la quête du lieu |
 | Morokei | *The Staff of Magnus*, la quête qui ouvre Labyrinthian |
 | Nahkriin | *The World-Eater's Eyrie*. On n'y va qu'une fois : l'indice prévient de ne pas repartir sans le masque. |
@@ -77,7 +77,7 @@ choix est gardé dans la sauvegarde.
 - **Mods qui ajoutent des masques ou des bustes :** les leurs restent tels quels. Ce mod ne connaît que les neuf du jeu de
   base.
 - **Remplacements de meshes et de textures :** un masque posé utilise votre version. Le verre garde la forme du jeu de
-  base. Les huit masques y ont la même forme, donc leur verre se ressemble.
+  base, avec le visage de vos textures en acier et en or. Les huit masques ont la même forme, donc le même verre.
 - **Unofficial Skyrim Special Edition Patch :** fonctionne avec ou sans.
 
 ## Désinstallation

@@ -36,7 +36,7 @@ No SKSE needed, no new quest in your journal. The plugin is light (ESL) and edit
 
 | Bust | What the hint says |
 |---|---|
-| Volsung, Vokun, Otar, Krosis | The place, the nearest town on the map, and where the priest rests |
+| Volsung, Vokun, Otar, Krosis | The place, which side of a town it is on, and where the priest rests |
 | Rahgot, Hevnoraak | The same, with the quest of the place |
 | Morokei | *The Staff of Magnus*, the quest that opens Labyrinthian |
 | Nahkriin | *The World-Eater's Eyrie*. You go there only once: the hint warns you not to leave without the mask. |
@@ -71,8 +71,8 @@ kept in your save.
 - **Overhauls of the sanctuary:** the plugin does not touch the cell, so their light, music and furniture stay. If one
   moves the busts of the base game, the glass follows.
 - **Mods that add masks or busts:** theirs stay as they are. This mod only knows the nine of the base game.
-- **Mesh and texture replacers:** a placed mask uses yours. The glass keeps the shape of the base game. The eight masks
-  share one shape there, so their glass looks the same.
+- **Mesh and texture replacers:** a placed mask uses yours. The glass keeps the shape of the base game, with the face of
+  your steel and golden textures. The eight masks share one shape, so their glass looks the same.
 - **Unofficial Skyrim Special Edition Patch:** works with it and without it.
 
 ## Uninstalling
