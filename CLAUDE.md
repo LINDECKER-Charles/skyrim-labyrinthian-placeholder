@@ -23,7 +23,7 @@ où le chercher. `DragonPriestMaskPlaceholders.esp` (ESL, seul master `Skyrim.es
 
 Le script de chaque buste (`dunLabyrinthianMaskBustSCRIPT`, et `dunLabyrinthianUltraMaskBustSCRIPT` pour Konahrik) affiche
 sa propriété `defaultLackTheItemMSG` quand le joueur n'a pas le masque. `DPMP_Sanctuary` met notre indice dans cette
-propriété pendant que le joueur est dans le sanctuaire, et remet le message du jeu quand il part.
+propriété pendant que le joueur est dans le sanctuaire, et remet le message d'avant quand il part (celui du jeu si rien n'y était).
 
 - Le jeu décide seul de ce que fait un clic : pas de deuxième boîte, pas de course avec le retrait de l'objet, rien
   d'intercepté. Le verre est un objet statique sans collision : le clic le traverse.
