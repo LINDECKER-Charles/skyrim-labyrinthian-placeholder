@@ -3,7 +3,7 @@ using nifly;
 namespace MaskPlaceholders.Meshes;
 
 /// <summary>
-/// Turns the mask that a bust of the base game shows into its glass twin: same shape and same relief, see-through and
+/// Turns the mask that a bust of the base game shows into its glass twin: same shape and same face, see-through and
 /// without a colour of its own, with the reflections of the glass of the game and a faint cold light. Nothing moves it,
 /// and it has no collision at all: a click goes through it, to the bust.
 /// </summary>
@@ -12,8 +12,17 @@ internal static class GlassMesh
     /// <summary>Share of what is behind that stays hidden.</summary>
     public const float Opacity = 0.22f;
 
-    /// <summary>A plain dark blue-grey of the game, in place of the picture: a mask in glass must not pass for the real one. A lighter one looks like china.</summary>
-    public const string Picture = @"textures\effects\IceSpellDiffuseColor.dds";
+    /// <summary>
+    /// The mesh is almost flat: the face is on the picture. The eight masks are the same one in eight metals, and steel is
+    /// the only one without a colour. All of them take it: a mask in glass must not pass for the real one.
+    /// </summary>
+    public const string SteelFace = @"textures\armor\dragonpriesthelm\Helmet_Steel.dds";
+
+    /// <summary>Konahrik has a face of his own, in gold only.</summary>
+    public const string GoldenFace = @"textures\armor\dragonpriesthelm\DragonPriestHelmUltra.dds";
+
+    /// <summary>Takes the gold out of a picture: what is left is the grey of steel, a little on the blue side.</summary>
+    private const float UngildedRed = 0.55f, UngildedGreen = 0.7f, UngildedBlue = 1f;
 
     /// <summary>Reflections of the alchemy glass, over the whole shape.</summary>
     public const string Reflection = @"textures\cubemaps\ShinyGlass_e.dds", ReflectionMask = @"textures\White_em.dds";
@@ -110,6 +119,7 @@ internal static class GlassMesh
             throw new BuildException($"{shape.name.get()} : forme découpée par son image, le verre en montrerait le contour entier.");
         }
 
+        var isGolden = nif.GetTexturePathByIndex(shape, ColourSlot).Equals(GoldenFace, StringComparison.OrdinalIgnoreCase);
         shader.controllerRef.Clear();
         shader.SetShaderType(EnvironmentMap);
         shader.shaderFlags1 = Specular | EnvironmentMapping | ReceiveShadows | OwnEmit | RemappableTextures | ZBufferTest;
@@ -129,14 +139,29 @@ internal static class GlassMesh
             }
         }
 
-        nif.SetTextureSlot(shape, Picture, ColourSlot);
+        nif.SetTextureSlot(shape, isGolden ? GoldenFace : SteelFace, ColourSlot);
         nif.SetTextureSlot(shape, Reflection, ReflectionSlot);
         nif.SetTextureSlot(shape, ReflectionMask, MaskSlot);
-        shape.SetVertexColors(false);
+        shape.SetVertexColors(isGolden);
+        if (isGolden)
+        {
+            Ungild(nif, shape, shader);
+        }
 
         using var alpha = new NiAlphaProperty { flags = Blended, threshold = 0 };
         shape.SetAlphaPropertyRef(nif.GetHeader().AddBlock(alpha.Clone()));
     }
+
+    private static void Ungild(NifFile nif, NiShape shape, BSLightingShaderProperty shader)
+    {
+        using var tint = new Color4(UngildedRed, UngildedGreen, UngildedBlue, 1);
+        using var colours = new vectorColor4(Enumerable.Repeat(tint, shape.GetNumVertices()));
+        nif.SetColorsForShape(shape, colours);
+        shader.shaderFlags2 |= VertexColours;
+    }
+
+    /// <summary>The mesh keeps its colours in bytes.</summary>
+    public static bool IsUngilded(Color4 colour) => Near(colour.r, UngildedRed) && Near(colour.g, UngildedGreen) && Near(colour.b, UngildedBlue);
 
     public static IEnumerable<NiObject> Blocks(NiHeader header) => Enumerable.Range(0, (int)header.GetNumBlocks()).Select(i => header.GetBlockById((uint)i));
 

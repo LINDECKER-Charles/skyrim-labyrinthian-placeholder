@@ -66,9 +66,18 @@ internal static class GlassVerifier
     /// <summary>The picture, the colours painted on the shape and the shine: each of the three can bring the metal back.</summary>
     private static bool IsColourless(NifFile nif, NiShape shape, BSLightingShaderProperty shader)
     {
+        var picture = nif.GetTexturePathByIndex(shape, 0);
+        var isTinted = shape.HasVertexColors() && (shader.shaderFlags2 & GlassMesh.VertexColours) != 0;
+        var isPlain = !shape.HasVertexColors() && (shader.shaderFlags2 & GlassMesh.VertexColours) == 0;
         var shine = shader.specularColor;
         return shine.x == shine.y && shine.y == shine.z
-            && !shape.HasVertexColors() && (shader.shaderFlags2 & GlassMesh.VertexColours) == 0
-            && nif.GetTexturePathByIndex(shape, 0).Equals(GlassMesh.Picture, StringComparison.OrdinalIgnoreCase);
+            && ((isPlain && picture.Equals(GlassMesh.SteelFace, StringComparison.OrdinalIgnoreCase))
+                || (isTinted && picture.Equals(GlassMesh.GoldenFace, StringComparison.OrdinalIgnoreCase) && IsUngilded(nif, shape)));
+    }
+
+    private static bool IsUngilded(NifFile nif, NiShape shape)
+    {
+        using var colours = new vectorColor4();
+        return nif.GetColorsForShape(shape, colours) && colours.All(GlassMesh.IsUngilded);
     }
 }
