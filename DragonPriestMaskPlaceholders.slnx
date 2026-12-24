@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MaskPlaceholders/MaskPlaceholders.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MaskPlaceholders.Tests/MaskPlaceholders.Tests.csproj" />
+  </Folder>
+</Solution>

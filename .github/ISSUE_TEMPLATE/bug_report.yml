@@ -1,0 +1,46 @@
+name: Bug report
+description: A glass mask that is missing, misplaced or stays, a wrong hint, or a bust that misbehaves
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Mod version
+    validations:
+      required: true
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game version
+      options:
+        - "1.5.97"
+        - 1.6.x or later
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and on which mask
+      description: Tell whether you carried the mask, and which ones were already in place.
+    validations:
+      required: true
+  - type: dropdown
+    id: save
+    attributes:
+      label: Save
+      options:
+        - New game
+        - Mod added to a save in progress
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Mods that change Labyrinthian, Bromjunaar Sanctuary or the dragon priests
+      description: Overhauls of the sanctuary, new masks, museums, Unofficial Patch...
+  - type: textarea
+    id: log
+    attributes:
+      label: "Papyrus log lines containing `DPMP_`"
+      render: text
