@@ -150,7 +150,7 @@ Function LendHints()
 		If !Speakers[Index]
 			dunLabyrinthianMaskBustSCRIPT Bust = FindBust(Index)
 			If Bust
-				Theirs[Index] = Bust.defaultLackTheItemMSG
+				Theirs[Index] = Foreign(Bust.defaultLackTheItemMSG)
 				Speakers[Index] = Bust
 			EndIf
 		EndIf
@@ -160,11 +160,19 @@ Function LendHints()
 	EndWhile
 	If Master && Inside
 		If !MasterSpeaks
-			Theirs[Konahrik] = Master.defaultLackTheItemMSG
+			Theirs[Konahrik] = Foreign(Master.defaultLackTheItemMSG)
 			MasterSpeaks = True
 		EndIf
 		Master.defaultLackTheItemMSG = Words(Konahrik)
 	EndIf
+EndFunction
+
+; Words of ours that a bust could not give back in time are nobody's: kept as its own, they would never leave it.
+Message Function Foreign(Message akSaid)
+	If akSaid == AlreadyFound || Hints.Find(akSaid) >= 0
+		Return None
+	EndIf
+	Return akSaid
 EndFunction
 
 Message Function Words(Int aiIndex)
@@ -206,7 +214,7 @@ Function TakeHintsBack()
 	EndIf
 EndFunction
 
-; Nothing: a former save lost it, with a mod that is gone. The bust gets its voice back.
+; Nothing is known of it: the bust says what it does in the base game.
 Message Function Before(Int aiIndex)
 	If Theirs[aiIndex]
 		Return Theirs[aiIndex]
