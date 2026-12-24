@@ -29,11 +29,19 @@ Float Property Interval = 0.5 AutoReadOnly
 ; Place of Konahrik in the lists.
 Int Property Konahrik = 8 AutoReadOnly
 
-; The eight busts that hold our words, while the player is there.
+; The eight busts that hold our words while the player is there, and the same for Konahrik.
 dunLabyrinthianMaskBustSCRIPT[] Speakers
+Bool MasterSpeaks
+
+; What each of the nine said before.
+Message[] Theirs
+
+Bool Inside
+Bool WasTaken
 
 Event OnInit()
 	Speakers = new dunLabyrinthianMaskBustSCRIPT[8]
+	Theirs = new Message[9]
 	Settle()
 EndEvent
 
@@ -52,32 +60,53 @@ EndFunction
 Function Bring(ObjectReference akWhat, ObjectReference akWhere)
 	; A cell out of memory may be told as None: that is not "the same one".
 	Cell Here = akWhat.GetParentCell()
-	If !Here || Here != akWhere.GetParentCell() || akWhat.GetDistance(akWhere) > 0.1
+	Bool Same = Here && Here == akWhere.GetParentCell() && akWhat.GetDistance(akWhere) < 0.1
+	Same = Same && Near(akWhat.GetAngleX(), akWhere.GetAngleX()) && Near(akWhat.GetAngleY(), akWhere.GetAngleY()) && Near(akWhat.GetAngleZ(), akWhere.GetAngleZ())
+	If !Same
 		akWhat.MoveTo(akWhere)
 	EndIf
+EndFunction
+
+Bool Function Near(Float afOne, Float afOther)
+	Return Math.abs(afOne - afOther) < 0.1
 EndFunction
 
 Function Watch()
 	RegisterForSingleUpdate(0.1)
 EndFunction
 
+; The player leaves: from here on, the busts hold nothing of ours.
+Function Leave()
+	Inside = False
+	TakeHintsBack()
+EndFunction
+
 Event OnUpdate()
 	Cell Sanctuary = Watcher.GetParentCell()
-	If Sanctuary && Sanctuary.IsAttached()
-		ShowGlasses()
+	Inside = Sanctuary && Sanctuary.IsAttached()
+	If !Inside
+		TakeHintsBack()
+		Return
+	EndIf
+	ShowGlasses()
+	If ShowHints.GetValue() != 0.0
 		LendHints()
-		RegisterForSingleUpdate(Interval)
 	Else
 		TakeHintsBack()
 	EndIf
+	RegisterForSingleUpdate(Interval)
 EndEvent
 
 Function ShowGlasses()
+	; The game opens the altar, then places his mask: a look between the two must not show his glass.
+	Bool Taken = Master && Master.hasBeenUnlocked && !Master.placed
 	Int Index = 0
-	While Index < Glasses.Length
-		Show(Glasses[Index], IsMissing(Index))
+	While Index < Konahrik
+		Show(Glasses[Index], IsMissing(Index) && !Busts[Index].IsDisabled())
 		Index += 1
 	EndWhile
+	Show(Glasses[Konahrik], Taken && WasTaken && !Busts[Konahrik].IsDisabled())
+	WasTaken = Taken
 EndFunction
 
 Function Show(ObjectReference akGlass, Bool abShown)
@@ -88,6 +117,7 @@ Function Show(ObjectReference akGlass, Bool abShown)
 	EndIf
 EndFunction
 
+; One of the eight. Konahrik stays shut inside the head of the altar until they open it: he has a rule of his own.
 Bool Function IsMissing(Int aiIndex)
 	If !Master
 		Return False
@@ -108,32 +138,37 @@ Bool Function IsMissing(Int aiIndex)
 	ElseIf aiIndex == 7
 		Return !Master.Mask08placed
 	EndIf
-	; Konahrik's bust stays shut inside the head of the altar until the eight masks open it.
-	Return Master.hasBeenUnlocked && !Master.placed
+	Return False
 EndFunction
 
 ; A bust speaks by itself, and only when the player does not carry its mask. It gets our words for it, and nothing else in it changes: the game alone decides what
 ; a click does.
 Function LendHints()
 	Int Index = Speakers.Length
-	While Index > 0
+	While Index > 0 && Inside
 		Index -= 1
 		If !Speakers[Index]
-			Speakers[Index] = FindBust(Index)
+			dunLabyrinthianMaskBustSCRIPT Bust = FindBust(Index)
+			If Bust
+				Theirs[Index] = Bust.defaultLackTheItemMSG
+				Speakers[Index] = Bust
+			EndIf
 		EndIf
-		If Speakers[Index]
+		If Speakers[Index] && Inside
 			Speakers[Index].defaultLackTheItemMSG = Words(Index)
 		EndIf
 	EndWhile
-	If Master
+	If Master && Inside
+		If !MasterSpeaks
+			Theirs[Konahrik] = Master.defaultLackTheItemMSG
+			MasterSpeaks = True
+		EndIf
 		Master.defaultLackTheItemMSG = Words(Konahrik)
 	EndIf
 EndFunction
 
 Message Function Words(Int aiIndex)
-	If ShowHints.GetValue() == 0.0
-		Return GameMessage
-	ElseIf Master && Master.hasBeenUnlocked
+	If Master && Master.hasBeenUnlocked
 		Return AlreadyFound
 	EndIf
 	Return Hints[aiIndex]
@@ -142,26 +177,39 @@ EndFunction
 ; The one the base game placed or, if another mod replaced it, the one that stands there now.
 dunLabyrinthianMaskBustSCRIPT Function FindBust(Int aiIndex)
 	dunLabyrinthianMaskBustSCRIPT Bust = Game.GetForm(TriggerIds[aiIndex]) as dunLabyrinthianMaskBustSCRIPT
-	If !Bust
+	If !Serves(Bust, aiIndex)
 		Bust = Game.FindClosestReferenceOfTypeFromRef(Triggers[aiIndex], Busts[aiIndex], 200.0) as dunLabyrinthianMaskBustSCRIPT
 	EndIf
-	If Bust && Bust.myIndex == aiIndex + 1
+	If Serves(Bust, aiIndex)
 		Return Bust
 	EndIf
 	Return None
 EndFunction
 
-; The player leaves: from here on, the busts hold nothing of ours.
+Bool Function Serves(dunLabyrinthianMaskBustSCRIPT akBust, Int aiIndex)
+	Return akBust && akBust.myIndex == aiIndex + 1 && !akBust.IsDisabled()
+EndFunction
+
 Function TakeHintsBack()
 	Int Index = Speakers.Length
 	While Index > 0
 		Index -= 1
-		If Speakers[Index]
-			Speakers[Index].defaultLackTheItemMSG = GameMessage
+		dunLabyrinthianMaskBustSCRIPT Bust = Speakers[Index]
+		If Bust
 			Speakers[Index] = None
+			Bust.defaultLackTheItemMSG = Before(Index)
 		EndIf
 	EndWhile
-	If Master
-		Master.defaultLackTheItemMSG = GameMessage
+	If Master && MasterSpeaks
+		MasterSpeaks = False
+		Master.defaultLackTheItemMSG = Before(Konahrik)
 	EndIf
+EndFunction
+
+; Nothing: a former save lost it, with a mod that is gone. The bust gets its voice back.
+Message Function Before(Int aiIndex)
+	If Theirs[aiIndex]
+		Return Theirs[aiIndex]
+	EndIf
+	Return GameMessage
 EndFunction
