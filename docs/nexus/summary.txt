@@ -1,0 +1,1 @@
+Every dragon priest mask you can still bring to Bromjunaar Sanctuary waits on its bust, in see-through glass. Examine a bust without its mask to learn whose it is, with a small hint of where to look. Masks are placed and taken as in the base game. No SKSE needed, light plugin, no edit of the sanctuary.
