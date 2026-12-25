@@ -9,7 +9,7 @@ Numéro de la page : [204954](https://www.nexusmods.com/skyrimspecialedition/mod
 | Mod name | `Dragon Priest Mask Placeholders` |
 | Category | *Collectables, Treasure Hunts, and Puzzles* |
 | Language | English |
-| Version | `1.0.0` |
+| Version | `1.1.0` |
 | Adult content | non |
 | Brief overview | `summary.txt` (350 caractères au plus) |
 | Description | `description.bbcode`, collée dans l'éditeur en mode BBCode |
