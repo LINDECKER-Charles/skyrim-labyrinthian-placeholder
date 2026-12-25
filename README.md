@@ -53,6 +53,9 @@ and install it with your mod manager. Its only requirement is Skyrim Special Edi
 [SkyUI](https://www.nexusmods.com/skyrimspecialedition/mods/12604) adds the settings page, and is optional.
 The place of the mod in the load order does not matter.
 
+MO2 and Vortex open a small installer with the banner of the mod and a single *Thanks* option, ticked and locked: there is
+nothing to choose, just confirm.
+
 You can add it to a save in progress: the altar shows its real state at once.
 
 ## Settings

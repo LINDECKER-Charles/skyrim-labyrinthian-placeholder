@@ -57,6 +57,9 @@ et installez-la avec votre gestionnaire de mods. Il ne faut que Skyrim Special E
 dans l'ordre de chargement n'a pas d'importance.
 [SkyUI](https://www.nexusmods.com/skyrimspecialedition/mods/12604) ajoute la page de réglages, et reste facultatif.
 
+MO2 et Vortex ouvrent un petit installeur avec la bannière du mod et une seule option *Thanks*, cochée et verrouillée :
+rien à choisir, il suffit de valider.
+
 Le mod s'ajoute à une partie en cours : l'autel montre tout de suite son état réel.
 
 ## Réglages
