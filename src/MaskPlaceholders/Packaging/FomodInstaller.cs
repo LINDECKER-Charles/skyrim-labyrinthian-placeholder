@@ -17,7 +17,7 @@ internal static class FomodInstaller
     public const string BannerPath = "fomod/images/banner.jpg";
 
     private const string ModName = Workspace.ModName;
-    private const string Author = "ShirouEmiya2420";
+    private const string Author = "HexAnti";
     private const string Website = "https://www.nexusmods.com/skyrimspecialedition/mods/204954";
     private const string Summary = "Every dragon priest mask still to bring to Bromjunaar Sanctuary waits on its bust in glass.";
     private const string ThanksOption = "Thanks";
