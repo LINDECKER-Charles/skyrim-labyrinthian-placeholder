@@ -17,6 +17,9 @@ python tools/visuals/compose.py
 3. `compose.py` adds the titles, the captions, the hints, whose text comes from the plugin, and the settings page, drawn
    from its script.
 
+The mark, `docs/images/emblem-mask.png`, is versioned. It is rendered by `tools/visuals/emblem.py` of
+[Skyrim Placeholders](https://github.com/LINDECKER-Charles/skyrim-placeholder), with `--only mask`.
+
 Needs the build of the mod, Python 3.13 with Pillow, Blender 5.1 with an OptiX graphics card, and
 [PyNifly](https://github.com/BadDogSkyrim/PyNifly) (`PYNIFLY`: the folder that holds `io_scene_nifly`).
 

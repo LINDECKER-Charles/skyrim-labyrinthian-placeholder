@@ -20,10 +20,12 @@ are versioned. The archive of the mod contains none of these images.
 | `whose.jpg` | 1920x1080 | the nine busts in glass, with the names and places of their hints |
 | `altar-full.jpg` | 1920x1080 | the nine masks placed, the altar open |
 | `menu.jpg` | 1920x1080 | the settings page, with the text of its script and the default setting |
+| `emblem-mask.png` | 900x900 | the mark of the mod |
 
 **What differs from the game.** The renderer is Blender's Cycles, not the engine of the game: light bounces, materials
 are approximated, a few fill lights are added, and the beams of dust are left out. The message box of `hint.jpg` and the
 settings page of `menu.jpg` are drawn, not captured. `whose.jpg` shows the altar open with every mask in glass, to show
 the nine busts at once: in game, the eight masks have to be in place for it to open.
 
-The mark on the images, the outline of a mask, is drawn by `compose.py`.
+The mark on the images, a mask in gold, is rendered in Blender without any file of the game, by [`emblem.py`](https://github.com/LINDECKER-Charles/skyrim-placeholder/blob/main/tools/visuals/emblem.py)
+of Skyrim Placeholders. `compose.py` lays it on the views.

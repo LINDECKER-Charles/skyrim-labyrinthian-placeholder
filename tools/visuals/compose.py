@@ -67,29 +67,16 @@ class Picture:
             pen.text((place, y), letter, colour, face, anchor="l" + anchor[1])
         return total
 
-    def sigil(self, middle, height, colour=CREAM):
-        """The mark of the mod: the outline of a mask, its closed eyes and the ridge of its nose."""
-        scale = 4
-        box = round(height * scale * 1.1)
-        drawn = Image.new("L", (box, box))
-        pen, unit, stroke = ImageDraw.Draw(drawn), height * scale, max(3, round(height * scale * 0.036))
-
-        def both_sides(points, closed=False):
-            sides = [[(box / 2 + side * x * unit, box / 2 + y * unit) for x, y in points] for side in (-1, 1)]
-            outline = [[*sides[0], *reversed(sides[1])]] if closed else sides
-            for line in outline:
-                pen.line([*line, *line[:2]] if closed else line, fill=255, width=stroke, joint="curve")
-
-        both_sides([(0.13, -0.5), (0.31, -0.36), (0.36, 0.02), (0.27, 0.32), (0.1, 0.5)], closed=True)
-        both_sides([(0.07, -0.05), (0.15, -0.15), (0.27, -0.17), (0.21, -0.05), (0.07, -0.05)])
-        both_sides([(0, -0.3), (0.12, -0.38)])
-        both_sides([(0, 0.0), (0.08, 0.2), (0, 0.16)])
-        both_sides([(0.3, 0.12), (0.13, 0.3), (0.1, 0.38)])
-        mark = Image.new("L", self.size)
-        small = drawn.resize((round(box / scale),) * 2, Image.Resampling.LANCZOS)
-        mark.paste(small, (round(middle[0] - small.width / 2), round(middle[1] - small.height / 2)))
-        self.image.paste(Image.new("RGB", self.size, INK), mask=mark.filter(ImageFilter.GaussianBlur(max(2, height / 16))))
-        self.image.paste(Image.new("RGB", self.size, colour), mask=mark)
+    def sigil(self, middle, height):
+        """The mark of the mod, a mask in gold, over a soft halo."""
+        with Image.open(ROOT / "docs" / "images" / "emblem-mask.png") as image:
+            mark = image.crop(image.getchannel("A").getbbox()).convert("RGBa")  # premultiplied: no dark fringe
+        mark = mark.resize((round(mark.width * height / mark.height), height), Image.Resampling.LANCZOS).convert("RGBA")
+        at = (round(middle[0] - mark.width / 2), round(middle[1] - height / 2))
+        shape = Image.new("L", self.size)
+        shape.paste(mark.getchannel("A"), at)
+        self.image.paste(Image.new("RGB", self.size, INK), mask=shape.filter(ImageFilter.GaussianBlur(height / 11)))
+        self.image.paste(mark, at, mark)
 
     def leader(self, points):
         """A line that ends in a dot, drawn large then reduced: PIL does not smooth its lines."""
@@ -136,7 +123,7 @@ def titled(frame, size, scale, top, lines, sigil=0):
     picture.shade([(0, 215), (0.3, 150), (0.56, 0), (1, 0)], horizontal=True)
     left, y = round(76 * scale), top
     if sigil:
-        picture.sigil((left + sigil * 0.29, y - sigil * 0.78), sigil)
+        picture.sigil((left + sigil * 0.34, y - sigil * 0.78), sigil)
     picture.text((left, y), "SKYRIM SPECIAL EDITION", round(27 * scale), GREY, spacing=0.22)
     for word in TITLE:
         y += round(104 * scale)
