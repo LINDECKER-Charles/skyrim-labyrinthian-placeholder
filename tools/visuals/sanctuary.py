@@ -309,8 +309,21 @@ def is_bust(node):
     return node != MASK
 
 
+def is_head(node):
+    return node == HEAD
+
+
+def is_altar(node):
+    return node != HEAD
+
+
+def turned(altar, angle):
+    """World matrix of the head of the altar, opened by an angle around its hinge."""
+    return placement(altar) @ Matrix.Translation(HEAD_HINGE) @ Matrix.Rotation(angle, 4, "X")
+
+
 def build(work):
-    """The room, its lamps, both states of the head of the altar, and both states of each mask: {name: (glass, real)}."""
+    """The room, its lamps, the head of the altar, and both states of each mask: {name: (glass, real)}."""
     data = json.loads((work / "sanctuary.json").read_text(encoding="utf-8"))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     meshes, scene = Meshes((work / "data").resolve()), bpy.context.scene
@@ -334,8 +347,10 @@ def build(work):
             obj = bpy.data.objects.new(thing["id"], lamp)
             obj.location = Vector(thing["position"]) * UNIT
             scene.collection.objects.link(obj)
-    altar, turned = data["altar"], Matrix.Translation(HEAD_HINGE) @ Matrix.Rotation(HEAD_TURN, 4, "X")
-    heads = add(altar, "closed", altar["model"]), add(altar, "open", altar["model"], poses={HEAD: turned})
+    altar = data["altar"]
+    add(altar, "altar", altar["model"], keep=is_altar)
+    head = add(altar, "head", altar["model"], keep=is_head, poses={HEAD: Matrix.Identity(4)})
+    head.matrix_world = turned(altar, 0.0)
     masks = {}
     for mask in data["masks"]:
         add(mask, f"bust {mask['name']}", mask["bust"], keep=is_bust)
@@ -356,7 +371,7 @@ def build(work):
     print(f"built: {len(bpy.data.objects)} objects, {len(meshes.materials.cache)} materials")
     for model, why in meshes.unread.items():
         print(f"  unread {model}: {why}")
-    return heads, masks
+    return (altar, head), masks
 
 
 def set_up(scene, draft):
@@ -382,7 +397,22 @@ def seen_at(camera, obj):
     return [round(v, 4) for v in (min(across), min(down), max(across), max(down))]
 
 
-def shoot(shot, heads, masks, camera, out, draft):
+def light(scene, fill, ambient, exposure):
+    """Lamps added to those of the room, share of its ambient light, and exposure of the picture."""
+    for lamp in [o for o in scene.objects if o.name.startswith("fill")]:
+        bpy.data.objects.remove(lamp)
+    for position, watts, colour in fill:
+        data = bpy.data.lights.new("fill", "POINT")
+        data.energy, data.color, data.shadow_soft_size = watts, colour, 0.4
+        lamp = bpy.data.objects.new("fill", data)
+        lamp.location = Vector(position) * UNIT
+        scene.collection.objects.link(lamp)
+    scene.world.node_tree.nodes["Background"].inputs[1].default_value = scene.world.light_settings.ao_factor = ambient
+    scene.view_settings.exposure = exposure
+    scene.view_settings.look = "AgX - Medium High Contrast"
+
+
+def shoot(shot, altar, masks, camera, out, draft):
     scene = bpy.context.scene
     width, height = shot.get("size", [1920, 1080])
     scale = 0.5 if draft else 1.0
@@ -391,25 +421,15 @@ def shoot(shot, heads, masks, camera, out, draft):
     placed = shot.get("placed", [])
     for name, (glass, real) in masks.items():
         glass.hide_render, real.hide_render = name in placed or placed == "all", not (name in placed or placed == "all")
-    heads[0].hide_render, heads[1].hide_render = shot.get("open", False), not shot.get("open", False)
+    thing, head = altar
+    head.matrix_world = turned(thing, HEAD_TURN if shot.get("open") else 0.0)
 
     eye, look = Vector(shot["camera"]) * UNIT, Vector(shot["target"]) * UNIT
     camera.location, camera.rotation_euler = eye, (look - eye).to_track_quat("-Z", "Y").to_euler()
     camera.data.lens = shot.get("lens", 28)
     camera.data.clip_start = shot.get("near", 10) * UNIT  # what stands closer is not drawn
     camera.data.shift_x, camera.data.shift_y = shot.get("shift", (0, 0))
-    for lamp in [o for o in scene.objects if o.name.startswith("fill")]:
-        bpy.data.objects.remove(lamp)
-    for position, watts, colour in shot.get("fill", []):
-        data = bpy.data.lights.new("fill", "POINT")
-        data.energy, data.color, data.shadow_soft_size = watts, colour, 0.4
-        lamp = bpy.data.objects.new("fill", data)
-        lamp.location = Vector(position) * UNIT
-        scene.collection.objects.link(lamp)
-    ambient = shot.get("ambient", 1.0)
-    scene.world.node_tree.nodes["Background"].inputs[1].default_value = scene.world.light_settings.ao_factor = ambient
-    scene.view_settings.exposure = shot.get("exposure", 0.0)
-    scene.view_settings.look = "AgX - Medium High Contrast"
+    light(scene, shot.get("fill", []), shot.get("ambient", 1.0), shot.get("exposure", 0.0))
     scene.render.filepath = str((out / f"{shot['name']}.png").resolve())
     bpy.ops.render.render(write_still=True)
     places = {name: seen_at(camera, glass) for name, (glass, _) in masks.items()}
@@ -422,7 +442,7 @@ def main():
     work, out, draft = Path(args[0]), Path(args[2]), "--draft" in args
     only = args[args.index("--only") + 1].split(",") if "--only" in args else None
     shots = [s for s in json.loads(Path(args[1]).read_text(encoding="utf-8")) if not only or s["name"] in only]
-    heads, masks = build(work)
+    altar, masks = build(work)
     scene = bpy.context.scene
     set_up(scene, draft)
     camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
@@ -430,7 +450,8 @@ def main():
     scene.collection.objects.link(camera)
     scene.camera = camera
     for shot in shots:
-        shoot(shot, heads, masks, camera, out, draft)
+        shoot(shot, altar, masks, camera, out, draft)
 
 
-main()
+if __name__ == "__main__":
+    main()
