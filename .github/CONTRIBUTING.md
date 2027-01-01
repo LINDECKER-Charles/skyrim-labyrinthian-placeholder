@@ -47,9 +47,18 @@ Without `--game` and `--mods`, the folders come from the global instance of Mod 
 ## Commits and branches
 
 [Conventional Commits](https://www.conventionalcommits.org/) in French: `type(scope): description`, infinitive, lower
-case, no final period, 72 characters at most, one coherent change per commit. The scopes are listed in
-[CLAUDE.md](../CLAUDE.md#commit). Branches are named `type/short-description`, start from `main` and come back by pull
-request.
+case, no final period, 72 characters at most, one coherent change per commit. Branches are named
+`type/short-description`, start from `main` and come back by pull request.
+
+| Path | Scope |
+|---|---|
+| `src/Papyrus/` | `scripts` |
+| `src/MaskPlaceholders/Masks/` | `masques` |
+| `src/MaskPlaceholders/Meshes/` | `meshes` |
+| `src/MaskPlaceholders/Plugins/`, `Game/` | `plugin` |
+| the rest of `src/MaskPlaceholders/` | `outil` |
+| `docs/images/`, `tools/visuals/` | `images` |
+| `README.md`, `README.fr.md` | `readme` |
 
 ## Releases
 
